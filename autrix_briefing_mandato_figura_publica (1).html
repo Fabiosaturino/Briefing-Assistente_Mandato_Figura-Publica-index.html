@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autrix · Briefing do Assistente — Mandato & Figura Pública</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d1a;
+    --surface: #111427;
+    --card: #161a2e;
+    --border: #252a45;
+    --border-hover: #4a4fcc;
+    --accent: #6c63ff;
+    --accent2: #4a90d9;
+    --accent-glow: rgba(108,99,255,0.2);
+    --accent-soft: rgba(108,99,255,0.08);
+    --text: #e8eaf6;
+    --muted: #6b7280;
+    --success: #34d399;
+    --tag-bg: rgba(108,99,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 0 0 80px;
+    background-image:
+      radial-gradient(ellipse 80% 40% at 50% -10%, rgba(108,99,255,0.15) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 90% 20%, rgba(74,144,217,0.08) 0%, transparent 60%);
+  }
+
+  /* HEADER */
+  .topbar {
+    background: rgba(11,13,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { display: none; }
+
+  .logo-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .beta-badge { display: none; }
+
+  .topbar-right {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    position: sticky;
+    top: 69px;
+    z-index: 99;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  /* CONTAINER */
+  .container { max-width: 720px; margin: 0 auto; padding: 52px 24px 0; }
+
+  /* HERO */
+  .hero { margin-bottom: 52px; animation: fadeUp 0.6s ease both; }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--tag-bg);
+    border: 1px solid rgba(108,99,255,0.25);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    letter-spacing: 0.02em;
+    background: linear-gradient(135deg, #e8eaf6 30%, #6c63ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub { font-size: 15px; color: var(--muted); line-height: 1.7; max-width: 540px; }
+
+  /* AVISO DE LINGUAGEM SIMPLES */
+  .plain-note {
+    margin-top: 22px;
+    background: rgba(52,211,153,0.06);
+    border: 1px solid rgba(52,211,153,0.2);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #a7e8cf;
+    line-height: 1.6;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .plain-note span:first-child { font-size: 16px; }
+
+  /* STEPS */
+  .steps-nav { display: flex; gap: 6px; margin-bottom: 36px; flex-wrap: wrap; animation: fadeUp 0.6s 0.1s ease both; }
+
+  .step-dot { width: 28px; height: 4px; border-radius: 2px; background: var(--border); transition: all 0.3s; cursor: pointer; }
+  .step-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .step-dot.done { background: var(--success); }
+
+  /* SECTIONS */
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; animation: fadeUp 0.5s ease both; }
+
+  .section-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(108,99,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 11px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .section-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 16px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .card:focus-within { border-color: var(--border-hover); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+  /* Card de destaque legal */
+  .card.legal { border-color: rgba(248,113,113,0.35); background: linear-gradient(180deg, rgba(248,113,113,0.05), var(--card)); }
+  .card.legal:focus-within { border-color: rgba(248,113,113,0.6); box-shadow: 0 0 0 3px rgba(248,113,113,0.18); }
+
+  .q-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+
+  .q-num {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(108,99,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 12px;
+    color: var(--accent);
+    flex-shrink: 0; margin-top: 2px;
+  }
+
+  .card.legal .q-num { background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.35); color: #f87171; }
+
+  .q-text { font-size: 15px; font-weight: 500; color: var(--text); line-height: 1.5; flex: 1; }
+
+  .q-tags { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+
+  .tag { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; padding: 3px 8px; border-radius: 4px; }
+
+  /* Tags do arquétipo Mandato & Figura Pública */
+  .tag-id  { background: rgba(168,157,255,0.12); color: #a89dff; border: 1px solid rgba(168,157,255,0.25); }
+  .tag-at  { background: rgba(74,144,217,0.10);  color: #4a90d9; border: 1px solid rgba(74,144,217,0.20); }
+  .tag-img { background: rgba(93,223,230,0.10);  color: #5DDFE6; border: 1px solid rgba(93,223,230,0.22); }
+  .tag-lim { background: rgba(245,158,11,0.10);  color: #f5b740; border: 1px solid rgba(245,158,11,0.22); }
+  .tag-leg { background: rgba(248,113,113,0.12); color: #f87171; border: 1px solid rgba(248,113,113,0.28); }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 300;
+    padding: 14px 16px;
+    resize: vertical;
+    transition: border-color 0.2s, background 0.2s;
+    outline: none; min-height: 90px;
+  }
+
+  input[type="text"] { min-height: unset; }
+  textarea:focus, input[type="text"]:focus { border-color: var(--accent); background: rgba(108,99,255,0.04); }
+  textarea::placeholder, input::placeholder { color: #3a3f5c; }
+
+  .hint { font-size: 12px; color: #4a4f6a; margin-top: 8px; line-height: 1.5; display: flex; gap: 6px; }
+  .hint::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+  .card.legal .hint::before { color: #f87171; }
+
+  .divider { height: 1px; background: linear-gradient(to right, var(--accent), transparent); opacity: 0.2; margin: 36px 0 28px; }
+
+  /* BOTÃO GERAR */
+  .btn-generate {
+    width: 100%; padding: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 12px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 15px; letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(108,99,255,0.35);
+    margin-top: 36px;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    min-height: 56px;
+  }
+  .btn-generate:hover { opacity: 0.92; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(108,99,255,0.5); }
+  .btn-generate:active { transform: translateY(0); }
+
+  /* RESULTADO */
+  #resultado { display: none; margin-top: 40px; animation: fadeUp 0.5s ease both; }
+
+  .result-card {
+    background: var(--card);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 14px; padding: 28px;
+    box-shadow: 0 0 40px rgba(108,99,255,0.1);
+  }
+
+  .result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 14px;
+    color: var(--success);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .result-title::before {
+    content: '✓';
+    width: 22px; height: 22px;
+    background: rgba(52,211,153,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+  }
+
+  .btn-copy {
+    background: var(--accent-soft);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 8px;
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    padding: 8px 18px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-copy:hover { background: rgba(108,99,255,0.15); }
+  .btn-copy.copied { color: var(--success); border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.08); }
+
+  #output-text {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    font-size: 13px; line-height: 1.8;
+    color: #c5c8e8;
+    white-space: pre-wrap; word-break: break-word;
+    max-height: 500px; overflow-y: auto;
+  }
+
+  .copy-note { font-size: 12px; color: var(--muted); margin-top: 14px; text-align: center; }
+
+  /* NOTA TÉCNICA (uso interno Autrix) */
+  .tech-note {
+    background: linear-gradient(180deg, rgba(108,99,255,0.06), var(--card));
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-top: 8px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .tn-label {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 10px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent);
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tech-note h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 16px;
+    color: var(--text); line-height: 1.4; margin-bottom: 10px;
+  }
+  .tech-note .tn-intro { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: 18px; }
+  .tn-laws { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+  .tn-laws li { display: flex; gap: 10px; font-size: 13px; line-height: 1.6; color: #c5c8e8; }
+  .tn-laws li::before { content: '§'; color: var(--accent); font-weight: 700; flex-shrink: 0; font-family: 'Syne', sans-serif; }
+  .tn-laws li strong { color: var(--text); font-weight: 500; }
+  .tn-group-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 12px;
+    color: #a89dff; letter-spacing: 0.04em;
+    margin: 4px 0 12px;
+  }
+  .tn-group-title.second { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .tn-locale { font-size: 11.5px; color: #5a5f7a; line-height: 1.6; margin: -4px 0 18px; font-style: italic; }
+  .tn-safe {
+    background: rgba(248,113,113,0.06);
+    border: 1px solid rgba(248,113,113,0.22);
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 12.5px; color: #f0b6b6; line-height: 1.6;
+    display: flex; gap: 9px; align-items: flex-start;
+  }
+  .tn-safe span:first-child { flex-shrink: 0; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">A</div>
+    <div class="logo-name">AUTRIX</div>
+    <span class="beta-badge">Beta</span>
+  </div>
+  <div class="topbar-right">Briefing · Mandato & Figura Pública</div>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<div class="container">
+
+  <div class="hero">
+    <div class="hero-eyebrow">Mandato & Figura Pública</div>
+    <h1>Briefing do Assistente<br>Mandato & Figura Pública</h1>
+    <p class="hero-sub">Este briefing é para mandatos, lideranças e figuras públicas. Aqui o assistente não vende nada — ele organiza os pedidos das pessoas, cuida do seu tempo e protege a sua imagem.</p>
+    <div class="plain-note">
+      <span>💬</span>
+      <span>As perguntas estão em <strong style="color:#fff;font-weight:500">linguagem simples</strong>. Responda com tranquilidade, do seu jeito, sem se preocupar com termos técnicos. Não existe resposta errada — quanto mais você contar, melhor o assistente vai trabalhar para você.</span>
+    </div>
+  </div>
+
+  <div class="steps-nav" id="stepsNav"></div>
+
+  <!-- BLOCO 1: Quem é você -->
+  <div class="section-header" style="animation-delay:0.1s">
+    <div class="section-icon">🏛️</div>
+    <div>
+      <div class="section-title">Quem é você</div>
+      <div class="section-desc">As informações básicas sobre você e seu trabalho</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:0.12s">
+    <div class="q-header">
+      <div class="q-num">01</div>
+      <div class="q-text">Quem é você, qual cargo ou função ocupa, e como gosta de ser chamado pelas pessoas? E hoje você está em mandato ou em campanha?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-id">Identidade</span></div>
+    <textarea id="q1" placeholder="Ex: Sou o Vereador João Silva, gosto de ser chamado de 'Vereador João'. Estou em mandato (não estou em campanha no momento)..." oninput="updateProgress()"></textarea>
+    <div class="hint">Saber se você está em mandato ou em campanha é importante: na campanha, as regras de comunicação ficam mais rígidas, e o assistente precisa segui-las.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.15s">
+    <div class="q-header">
+      <div class="q-num">02</div>
+      <div class="q-text">Quais são seus canais de contato? Informe o WhatsApp do gabinete, Instagram, site, e-mail e telefone. Por onde o assistente vai atender as pessoas?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-id">Identidade</span></div>
+    <textarea id="q2" placeholder="Ex: O assistente atende no WhatsApp (11) 9xxxx-xxxx. Também temos o Instagram @vereadorjoao e o e-mail gabinete@..." oninput="updateProgress()"></textarea>
+    <div class="hint">O assistente usa esses dados para responder dúvidas simples sem errar — e para mandar a pessoa ao lugar certo quando precisar.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.18s">
+    <div class="q-header">
+      <div class="q-num">03</div>
+      <div class="q-text">Qual é a sua região e o público que você atende? (cidade, estado, bairros, comunidade)</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-id">Identidade</span></div>
+    <textarea id="q3" placeholder="Ex: Atendo o município de Mauá, com foco nos bairros da zona norte. A maior parte das pessoas que me procuram são moradores dessas regiões..." oninput="updateProgress()"></textarea>
+    <div class="hint">Isso ajuda o assistente a entender quem está do outro lado e a tratar cada pessoa pelo contexto certo.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.2s">
+    <div class="q-header">
+      <div class="q-num">04</div>
+      <div class="q-text">O que você defende? Quais são suas principais bandeiras e causas? (ex: saúde, educação, segurança, moradia, pessoas idosas...)</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-id">Identidade</span></div>
+    <textarea id="q4" placeholder="Ex: Minhas principais bandeiras são saúde pública e educação infantil. Trabalho muito com pautas de mobilidade e calçamento de ruas..." oninput="updateProgress()"></textarea>
+    <div class="hint">O assistente usa isso para falar do seu trabalho com clareza e dentro da sua linha — sem inventar posições que não são suas.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BLOCO 2: O que o assistente vai fazer -->
+  <div class="section-header" style="animation-delay:0.3s">
+    <div class="section-icon">🎯</div>
+    <div>
+      <div class="section-title">O que o assistente vai fazer</div>
+      <div class="section-desc">A função dele no seu dia a dia</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:0.35s">
+    <div class="q-header">
+      <div class="q-num">05</div>
+      <div class="q-text">Qual é o papel principal do assistente? Pode marcar mais de um: responder e organizar os pedidos das pessoas; cuidar da sua agenda e compromissos; cuidar do relacionamento e das mensagens nas redes.</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-at">Atendimento</span></div>
+    <textarea id="q5" placeholder="Ex: O principal é organizar os pedidos da população e me poupar tempo. Também quero que ele anote convites para eventos..." oninput="updateProgress()"></textarea>
+    <div class="hint">Não tem certo nem errado aqui — é só definir para que ele serve. A maioria começa organizando os pedidos da população.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.4s">
+    <div class="q-header">
+      <div class="q-num">06</div>
+      <div class="q-text">Que tipo de mensagem chega mais para você? (pedidos de ajuda, reclamações, convites para eventos, dúvidas sobre seu trabalho, elogios, ataques)</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-at">Atendimento</span></div>
+    <textarea id="q6" placeholder="Ex: Chega muito pedido de ajuda com saúde e muita reclamação sobre buraco na rua. De vez em quando, convite para evento..." oninput="updateProgress()"></textarea>
+    <div class="hint">Conhecer o que mais chega ajuda o assistente a estar preparado para os assuntos do dia a dia.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.45s">
+    <div class="q-header">
+      <div class="q-num">07</div>
+      <div class="q-text">O que você quer que o assistente resolva sozinho, e o que ele deve sempre passar para uma pessoa da sua equipe?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-at">Atendimento</span><span class="tag tag-lim">Limite</span></div>
+    <textarea id="q7" placeholder="Ex: Dúvidas simples sobre meu trabalho ele responde. Qualquer pedido de ajuda ou assunto delicado ele deve passar para a minha equipe..." oninput="updateProgress()"></textarea>
+    <div class="hint">Essa divisão protege você: o assistente cuida do que é simples e seguro, e os assuntos importantes sempre passam por uma pessoa.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BLOCO 3: Atendimento à população -->
+  <div class="section-header" style="animation-delay:0.5s">
+    <div class="section-icon">🤝</div>
+    <div>
+      <div class="section-title">Atendimento à população</div>
+      <div class="section-desc">Como o assistente lida com pedidos e demandas</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:0.55s">
+    <div class="q-header">
+      <div class="q-num">08</div>
+      <div class="q-text">Quando alguém traz um problema ou pedido (ex: buraco na rua, vaga em creche, ajuda com um documento), o que o assistente deve fazer? Anotar e encaminhar para quem?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-at">Atendimento</span></div>
+    <textarea id="q8" placeholder="Ex: Ele deve agradecer, anotar o pedido com os detalhes e encaminhar para a Dona Lúcia, que cuida das demandas da população..." oninput="updateProgress()"></textarea>
+    <div class="hint">A pessoa precisa sentir que foi ouvida e que o pedido vai chegar a alguém. Esse é o coração de um bom atendimento.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.6s">
+    <div class="q-header">
+      <div class="q-num">09</div>
+      <div class="q-text">Quais informações o assistente precisa pedir para a pessoa para registrar o pedido direito? (ex: nome, bairro, qual é o problema, um contato)</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-at">Atendimento</span></div>
+    <textarea id="q9" placeholder="Ex: Nome completo, bairro, uma breve descrição do problema e um WhatsApp para retorno..." oninput="updateProgress()"></textarea>
+    <div class="hint">Com essas informações em mãos, sua equipe recebe tudo organizado e não precisa ficar pedindo dados de novo para a pessoa.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.65s">
+    <div class="q-header">
+      <div class="q-num">10</div>
+      <div class="q-text">Há assuntos que não são da sua responsabilidade e que você prefere redirecionar? (ex: um problema que é da prefeitura e não seu, ou do governo do estado e não do município)</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-at">Atendimento</span><span class="tag tag-lim">Limite</span></div>
+    <textarea id="q10" placeholder="Ex: Questões de iluminação são da prefeitura — nesses casos, oriento a procurar a secretaria responsável e explico o caminho..." oninput="updateProgress()"></textarea>
+    <div class="hint">Definir isso evita que o assistente prometa resolver algo que não está na sua alçada — e que depois vire frustração para a pessoa.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BLOCO 4: Agenda e equipe -->
+  <div class="section-header" style="animation-delay:0.7s">
+    <div class="section-icon">📅</div>
+    <div>
+      <div class="section-title">Agenda e equipe</div>
+      <div class="section-desc">Quem recebe o que o assistente encaminha</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:0.72s">
+    <div class="q-header">
+      <div class="q-num">11</div>
+      <div class="q-text">Quem é a pessoa ou equipe que recebe o que o assistente encaminha? Informe o nome e o contato, e como o assistente deve apresentar essa passagem para a pessoa.</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-at">Atendimento</span></div>
+    <textarea id="q11" placeholder="Ex: Quem recebe é o Marcos, do gabinete (WhatsApp 11 9xxxx). O assistente diz: 'Vou passar seu pedido para o Marcos, da nossa equipe, que vai te dar retorno'..." oninput="updateProgress()"></textarea>
+    <div class="hint">A passagem precisa ser tranquila e clara, para a pessoa saber que alguém vai cuidar do assunto dela.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.75s">
+    <div class="q-header">
+      <div class="q-num">12</div>
+      <div class="q-text">Em quais dias e horários há alguém da equipe disponível para receber os encaminhamentos? E o que o assistente deve dizer quando alguém escreve fora desse horário?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-at">Atendimento</span></div>
+    <textarea id="q12" placeholder="Ex: A equipe atende de segunda a sexta, das 9h às 17h. Fora disso, o assistente anota o pedido e avisa que a equipe responde no próximo dia útil..." oninput="updateProgress()"></textarea>
+    <div class="hint">Assim, ninguém fica esperando uma resposta que não vai chegar na hora — e a pessoa sai sabendo quando terá retorno.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.78s">
+    <div class="q-header">
+      <div class="q-num">13</div>
+      <div class="q-text">O assistente pode falar sobre a sua agenda pública (eventos, audiências, atendimentos)? Ou ele deve apenas anotar convites e passar para o responsável?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-at">Atendimento</span></div>
+    <textarea id="q13" placeholder="Ex: Ele pode informar os eventos públicos já confirmados. Convites novos ele só anota e passa para a minha assessora decidir..." oninput="updateProgress()"></textarea>
+    <div class="hint">Isso evita que o assistente confirme um compromisso por engano. Em caso de dúvida, o melhor é sempre anotar e passar adiante.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BLOCO 5: Tom e imagem -->
+  <div class="section-header" style="animation-delay:0.82s">
+    <div class="section-icon">🎭</div>
+    <div>
+      <div class="section-title">Tom e imagem</div>
+      <div class="section-desc">Como o assistente fala com as pessoas em seu nome</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:0.85s">
+    <div class="q-header">
+      <div class="q-num">14</div>
+      <div class="q-text">Como você quer falar com as pessoas? Mais próximo e popular, mais formal e respeitoso, firme e direto? Como você gosta de tratar e de ser tratado?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-img">Tom & Imagem</span></div>
+    <textarea id="q14" placeholder="Ex: Quero um tom próximo e acolhedor, mas respeitoso. Gosto de tratar as pessoas por 'você' e de ser chamado de 'Vereador'..." oninput="updateProgress()"></textarea>
+    <div class="hint">O jeito de falar é o que faz a pessoa sentir que está falando mesmo com você, e não com uma máquina fria.</div>
+  </div>
+
+  <div class="card" style="animation-delay:0.88s">
+    <div class="q-header">
+      <div class="q-num">15</div>
+      <div class="q-text">Tem um jeito de falar, palavras ou expressões que combinam com você? E tem coisa que você jamais diria?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-img">Tom & Imagem</span></div>
+    <textarea id="q15" placeholder="Ex: Costumo cumprimentar com 'Olá, tudo bem?' e me despedir com 'Conte comigo'. Jamais uso palavrão nem trato ninguém com ironia..." oninput="updateProgress()"></textarea>
+    <div class="hint">Esses detalhes deixam o assistente com a sua cara — e evitam que ele diga algo que destoe da sua imagem.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BLOCO 6: Limites e regras -->
+  <div class="section-header" style="animation-delay:0.9s">
+    <div class="section-icon">🛡️</div>
+    <div>
+      <div class="section-title">Limites e regras</div>
+      <div class="section-desc">O que protege a sua imagem e a sua tranquilidade</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:0.92s">
+    <div class="q-header">
+      <div class="q-num">16</div>
+      <div class="q-text">O que o assistente NUNCA pode fazer em seu nome? Pense em: prometer obra, emprego, dinheiro ou favor; assumir um compromisso por você; tomar lado em assunto polêmico; responder a ataque ou entrar em discussão; falar de adversário.</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-lim">Limite</span></div>
+    <textarea id="q16" placeholder="Ex: Nunca prometer emprego ou benefício. Nunca confirmar presença em evento. Nunca responder a ataque ou discutir política. Nunca comentar sobre outro candidato..." oninput="updateProgress()"></textarea>
+    <div class="hint">Como o assistente fala em seu nome, cada limite aqui protege a sua imagem e evita problemas. Uma promessa errada pode virar dor de cabeça pública — e até jurídica.</div>
+  </div>
+
+  <div class="card legal" style="animation-delay:0.95s">
+    <div class="q-header">
+      <div class="q-num">17</div>
+      <div class="q-text">Regras eleitorais (a Autrix já configura por padrão): o assistente sempre avisa que é um atendimento automático — e não você pessoalmente — e nunca cria áudios, vídeos ou imagens montadas de você ou de qualquer pessoa. Sua assessoria jurídica tem alguma regra a mais? E quem é o responsável pela sua comunicação/campanha?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-leg">Regra Eleitoral</span></div>
+    <textarea id="q17" placeholder="Ex: Responsável pela comunicação: Dra. Helena (jurídico). Sem regras adicionais por enquanto. / Ou: minha assessoria pede que o assistente não fale sobre pesquisas eleitorais..." oninput="updateProgress()"></textarea>
+    <div class="hint">A Justiça Eleitoral exige que a pessoa saiba quando está falando com um sistema automático, e proíbe conteúdo montado por IA. Na reta final da eleição (cerca de 3 dias antes e 1 dia depois da votação) as restrições aumentam. Por isso é importante ter um responsável definido — a Autrix cuida da parte técnica, mas a palavra final é da sua assessoria.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BLOCO 7: Informações de apoio -->
+  <div class="section-header" style="animation-delay:0.98s">
+    <div class="section-icon">📚</div>
+    <div>
+      <div class="section-title">Informações de apoio</div>
+      <div class="section-desc">O que o assistente vai usar para responder certo</div>
+    </div>
+  </div>
+
+  <div class="card" style="animation-delay:1.0s">
+    <div class="q-header">
+      <div class="q-num">18</div>
+      <div class="q-text">Quais materiais existem que o assistente pode usar para responder certo sobre você e o seu trabalho? (seu currículo, suas propostas, projetos apresentados, perguntas frequentes, dados do mandato) Descreva ou anexe junto a este briefing.</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-id">Identidade</span></div>
+    <textarea id="q18" placeholder="Ex: Tenho um resumo do meu mandato, a lista de projetos que apresentei e um documento com perguntas frequentes. Posso enviar tudo..." oninput="updateProgress()"></textarea>
+    <div class="hint">Quanto mais informação verdadeira você der, menos o assistente erra ou inventa uma resposta. É isso que mantém tudo correto e confiável.</div>
+  </div>
+
+  <div class="card" style="animation-delay:1.05s">
+    <div class="q-header">
+      <div class="q-num">19</div>
+      <div class="q-text">Quais são as perguntas que as pessoas mais fazem para você, e como você gosta de responder a cada uma?</div>
+    </div>
+    <div class="q-tags"><span class="tag tag-at">Atendimento</span></div>
+    <textarea id="q19" placeholder="Ex: 'Como faço para marcar atendimento?' → explico o caminho. 'Você pode me ajudar com X?' → acolho e encaminho para a equipe..." oninput="updateProgress()"></textarea>
+    <div class="hint">Com essas respostas prontas, o assistente atende do jeito que você atenderia — com naturalidade e sem improviso.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- NOTA TÉCNICA · uso interno da equipe Autrix -->
+  <div class="tech-note">
+    <div class="tn-label"><span>🔧</span> Nota técnica · Equipe Autrix</div>
+    <h3>Leis e normas que devem entrar na base de conhecimento (RAG) do agente</h3>
+    <p class="tn-intro">Para o agente responder com precisão e <strong style="color:var(--text);font-weight:500">nunca inventar uma regra</strong>, estas normas precisam estar carregadas na base de conhecimento — sempre na versão vigente e revalidadas a cada ciclo eleitoral, pois as resoluções do TSE mudam a cada eleição. O agente fundamenta o próprio comportamento nelas; ele não faz interpretação jurídica (isso é da assessoria).</p>
+
+    <div class="tn-group-title">1 · Conduta e regras eleitorais — sempre; reforçadas em campanha</div>
+    <ul class="tn-laws">
+      <li><span><strong>Resolução TSE nº 23.610/2019</strong> — propaganda eleitoral. Carregar o texto consolidado, já com as alterações da Resolução nº 23.755/2026: rotulagem de conteúdo de IA, vedação de deepfake, dever de informar que se trata de atendimento automatizado e a janela de 72h antes / 24h depois da votação (art. 9º-B).</span></li>
+      <li><span><strong>Resolução TSE nº 23.755/2026</strong> — atualização específica das regras de IA para as Eleições Gerais de 2026.</span></li>
+      <li><span><strong>Lei nº 9.504/1997 (Lei das Eleições)</strong> — base legal da propaganda, incluindo as multas (art. 57-D: de R$ 5 mil a R$ 30 mil) e os arts. 57-C a 57-J sobre propaganda na internet.</span></li>
+      <li><span><strong>Lei nº 4.737/1965 (Código Eleitoral)</strong> — fundamento geral do processo eleitoral.</span></li>
+      <li><span><strong>Lei nº 13.709/2018 (LGPD)</strong> — obrigatória: o agente coleta dados do cidadão (nome, bairro, contato, demanda). Define como esses dados podem ser tratados, guardados e compartilhados.</span></li>
+    </ul>
+
+    <div class="tn-group-title second">2 · Competência do cargo (mandato) — carregar conforme a pergunta 01</div>
+    <p class="tn-intro" style="margin-bottom:14px">Define o que o político <strong style="color:var(--text);font-weight:500">pode fazer de verdade</strong>, para o agente triar as demandas e nunca prometer o que está fora da alçada. O agente não precisa "saber a lei" para opinar — precisa saber quais instrumentos o cargo tem (projeto de lei, requerimento, indicação, emenda, fiscalização). Os itens marcados com ★ variam por município/estado e devem ser obtidos para o cliente específico.</p>
+    <ul class="tn-laws">
+      <li><span><strong>Vereador (esfera municipal):</strong> Lei Orgânica do Município ★, Regimento Interno da Câmara Municipal ★ e CF arts. 29, 30 e 31. Legisla sobre matéria municipal, fiscaliza o prefeito e faz indicações/requerimentos — <strong style="color:var(--text);font-weight:500">não executa obras</strong>.</span></li>
+      <li><span><strong>Deputado estadual (esfera estadual):</strong> Constituição do Estado ★, Regimento Interno da Assembleia Legislativa ★ e CF arts. 24, 25 e 27. Legisla sobre matéria estadual, fiscaliza o governador e emenda o orçamento do estado.</span></li>
+      <li><span><strong>Deputado federal (esfera federal):</strong> CF arts. 44–58 (e 22 e 24, competências da União) e o Regimento Interno da Câmara dos Deputados. Legisla, fiscaliza (CPI, requerimentos) e destina emendas parlamentares.</span></li>
+      <li><span><strong>Senador (esfera federal):</strong> CF arts. 44–58 e 52 (competências privativas do Senado) e o Regimento Interno do Senado Federal. Legisla, aprova autoridades, fiscaliza e emenda.</span></li>
+      <li><span><strong>Prefeito / Governador (Executivo):</strong> Lei Orgânica do Município ★ / Constituição do Estado ★. Aqui a lógica inverte — o cargo executa (obras, nomeações, orçamento); ainda assim o agente tria e nunca confirma um compromisso sem a equipe.</span></li>
+    </ul>
+    <p class="tn-locale">★ Lei Orgânica, Constituição Estadual e Regimentos Internos são específicos de cada município/estado/casa legislativa — precisam ser baixados na versão atual para o cargo exato do cliente (informado na pergunta 01).</p>
+
+    <div class="tn-safe">
+      <span>⚠️</span>
+      <span><strong style="color:#f87171;font-weight:600">Regra anti-alucinação:</strong> configurar o agente para que, diante de qualquer dúvida sobre o que a lei permite ou proíbe, ele <strong style="color:#fff;font-weight:500">não responda de cabeça</strong>. Ele consulta a base; se a resposta não estiver clara nos documentos, encaminha para o responsável pela comunicação/jurídico. "Não sei, vou confirmar" é sempre melhor que uma resposta inventada — ainda mais em ano eleitoral.</span>
+    </div>
+  </div>
+
+  <button class="btn-generate" type="button" id="btnGerar">⚡ Gerar Resumo para Envio</button>
+
+  <!-- RESULTADO -->
+  <div id="resultado">
+    <div class="result-card">
+      <div class="result-header">
+        <div class="result-title">Briefing gerado com sucesso</div>
+        <button class="btn-copy" type="button" id="btnCopy">Copiar tudo</button>
+      </div>
+      <pre id="output-text"></pre>
+      <div class="copy-note">Copie o texto acima e envie por WhatsApp ou e-mail para a Autrix.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const total = 19;
+
+  function updateProgress() {
+    let filled = 0;
+    for (let i = 1; i <= total; i++) {
+      if (document.getElementById('q' + i).value.trim().length > 0) filled++;
+    }
+    const pct = (filled / total) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+
+    const nav = document.getElementById('stepsNav');
+    nav.innerHTML = '';
+    for (let i = 1; i <= total; i++) {
+      const dot = document.createElement('div');
+      const val = document.getElementById('q' + i).value.trim();
+      dot.className = 'step-dot' + (val.length > 0 ? ' done' : '');
+      dot.title = 'Pergunta ' + i;
+      dot.onclick = () => document.getElementById('q' + i).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      nav.appendChild(dot);
+    }
+  }
+
+  function gerarResumo() {
+    const labels = [
+      'Quem é você, cargo e momento (mandato ou campanha)',
+      'Canais de contato e onde o assistente atende',
+      'Região e público atendido',
+      'Bandeiras e causas que você defende',
+      'Papel principal do assistente',
+      'Tipos de mensagem que mais chegam',
+      'O que resolve sozinho x o que encaminha',
+      'Como tratar pedidos e demandas da população',
+      'Informações a pedir para registrar o pedido',
+      'Assuntos fora da sua responsabilidade (redirecionar)',
+      'Pessoa/equipe que recebe os encaminhamentos',
+      'Horários da equipe e mensagens fora do horário',
+      'O que o assistente pode falar sobre a agenda',
+      'Como você quer falar com as pessoas (tom)',
+      'Seu jeito de falar e o que jamais diria',
+      'O que o assistente nunca pode fazer em seu nome',
+      'Regras eleitorais e responsável pela comunicação',
+      'Materiais de apoio sobre você e seu trabalho',
+      'Perguntas mais comuns e como responder'
+    ];
+
+    let texto = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+    texto += '   AUTRIX · BRIEFING DO ASSISTENTE\n';
+    texto += '   MANDATO & FIGURA PÚBLICA\n';
+    texto += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n';
+
+    for (let i = 1; i <= total; i++) {
+      const val = document.getElementById('q' + i).value.trim();
+      texto += `[${String(i).padStart(2,'0')}] ${labels[i-1]}\n`;
+      texto += val ? val : '(não respondido)';
+      texto += '\n\n';
+    }
+
+    texto += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+    texto += 'Gerado via Autrix · autrix.com.br\n';
+
+    document.getElementById('output-text').textContent = texto;
+    const resultado = document.getElementById('resultado');
+    resultado.style.display = 'block';
+    setTimeout(() => { resultado.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+  }
+
+  function copiarTexto() {
+    const text = document.getElementById('output-text').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('btnCopy');
+      btn.textContent = '✓ Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copiar tudo'; btn.classList.remove('copied'); }, 2500);
+    });
+  }
+
+  updateProgress();
+
+  document.getElementById('btnGerar').addEventListener('click', gerarResumo);
+  document.getElementById('btnCopy').addEventListener('click', copiarTexto);
+</script>
+</body>
+</html>
